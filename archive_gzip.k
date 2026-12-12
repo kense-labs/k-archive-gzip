@@ -1,5 +1,6 @@
 namespace archive_gzip;
 import std;
+import .internal.gzip_writer;
 import .internal.archive_deflate;
 import .internal.digest_crc;
 struct Member { start: i64, stop: i64, name: i64, end_name: i64, mtime: i64, first: i64, after: i64 }
@@ -38,4 +39,10 @@ fn inflate_bytes(s: const u8[:], limit: i64, max_members: i64, out: u8[>..]&, me
         pending.push(Member { start: start, stop: p, name: name, end_name: end, mtime: mtime, first: first, after: first + part.len });
     }
     out.append(buf); members.append(pending); return 0;
+}
+
+fn encode_member(data: const u8[:], mtime: i64, limit: i64, out: u8[>..]&) -> i64 {
+    if mtime < 0 || mtime > 4294967295 { return 3; }
+    if !gzip_writer::member(data, mtime, limit, out) { return 2; }
+    return 0;
 }

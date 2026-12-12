@@ -13,4 +13,22 @@ fn main() {
         let ok = if valid { out[1..] == "abcdefg"[0..i] && m.len == 1 && m[0].after == 1 + i && p == s.len } else { out.len == 1 && m.len == 0 && rc == (if mode == 3 { 3 } else if i > limit { 2 } else if mode == 1 { 5 } else { 6 }) };
         law(k, valid, rc == 0, ok); k += 1;
     } } }
+    // Distinct literals have no length/distance pairs. Fixed Huffman codes
+    // take 8 bits for symbols 0..143 and 9 for the rest, plus 10 block bits.
+    for n in 33 { for high in 2 { for delta in 3 { for stamp in 4 {
+        var source = str("");
+        for i in n { source.push((i + 160 * high) as u8); }
+        let exact = 18 + (10 + n * (8 + high) + 7) / 8;
+        let times = [-1, 0, 4294967295, 4294967296];
+        let valid = stamp == 1 || stamp == 2;
+        let want = valid && delta > 0;
+        var frame = str("old");
+        let rc = archive_gzip::encode_member(source, times[stamp], exact + delta - 1, frame);
+        var post = frame[..] == "old" && rc == (if valid { 2 } else { 3 });
+        if want {
+            var data = str(""); var pos = 0; var list: archive_gzip::Member[>..] = [];
+            post = frame.len == exact && archive_gzip::inflate_bytes(frame, n, 1, data, list, pos) == 0 && data[..] == source[..] && list.len == 1 && list[0].mtime == times[stamp];
+        }
+        law(k, want, rc == 0, post); k += 1;
+    } } } }
 }
