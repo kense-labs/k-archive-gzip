@@ -1,0 +1,1 @@
+{"scope":"按 https://www.rfc-editor.org/rfc/rfc1952 解压单个与串联成员。检查可选头、头部校验、CRC32、ISIZE、相对路径、累计输出和成员数量。返回原始文件名、时间及输出范围。纯内存操作，不写文件，未处理磁盘符号链接、平台保留名或流式输入。","domain":"系统 gzip -n 生成 0–7 字节载荷，组合八档限额与正常、CRC 损坏、长度损坏、保留标志。另用系统 gzip -dc 交叉解包含可选头及 128 KiB 重复内容的串联成员，检查路径越界、截断、损坏块、限额和重放。","mutant":["little(s, p, 4) != digest_crc::checksum(part)","little(s, p, 4) == digest_crc::checksum(part)"]}
