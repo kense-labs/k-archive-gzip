@@ -12,6 +12,11 @@ fn main() {
     var bad = str(named); bad[14] = 46; bad[15] = 46; bad[16] = 47; assert(archive_gzip::inflate_bytes(bad, 32, 1, out, list, p) == 4);
     for i in named.len { assert(archive_gzip::inflate_bytes(named[0..i], 32, 1, out, list, p) != 0 && p <= i); }
     var broken = str(large); broken[10] = 7; assert(archive_gzip::inflate_bytes(broken, 131072, 1, out, list, p) == 1 && list.len == 2 && out.len == 131076);
+    var st_out = str(""); var st_m: archive_gzip::Member[>..] = []; var st_p = 0;
+    assert(archive_gzip::inflate_bytes("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x01\x03\x00\xfc\xff\x61\x62\x63\xc2\x41\x24\x35\x03\x00\x00\x00", 16, 1, st_out, st_m, st_p) == 0 && st_out[..] == "abc");
+    st_out.clear(); st_m.clear();
+    assert(archive_gzip::inflate_bytes("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x05\xc0\xa1\x00\x00\x00\x00\x00\x20\xb3\x91\xbf\x54\x09\x8b\x9e\xd9\xd3\x01\x00\x00\x00", 16, 1, st_out, st_m, st_p) == 0 && st_out[..] == "A");
+    assert(archive_gzip::inflate_bytes("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x0d\xc0\x81\x08\x00\x00\x00\x00\x20\x7f\xeb\x7f\x00\x00\x00\x00\x00\x00\x00\x00", 16, 1, st_out, st_m, st_p) != 0);
     var again = str(""); var m: archive_gzip::Member[>..] = []; assert(archive_gzip::inflate_bytes(src, 131075, 2, again, m, p) == 0 && again[..] == out[1..]); print("E2E OK");
 }
 fn encode_checks() {
