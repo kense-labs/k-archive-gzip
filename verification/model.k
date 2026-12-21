@@ -31,4 +31,10 @@ fn main() {
         }
         law(k, want, rc == 0, post); k += 1;
     } } } }
+    var gz = str("");
+    let c_rc = archive_gzip::compress("hello gzip!", 128, gz);
+    var dec = str("");
+    let d_rc = archive_gzip::decompress(gz, 64, dec);
+    let ok_new = c_rc == 0 && d_rc == 0 && archive_gzip::is_gzip(gz) && !archive_gzip::is_gzip("x") && archive_gzip::uncompressed_size_hint(gz) == 11;
+    law(k, true, ok_new, dec[..] == "hello gzip!");
 }

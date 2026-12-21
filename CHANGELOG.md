@@ -2,6 +2,15 @@
 
 All notable changes to `k-archive-gzip` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added `is_gzip`, `uncompressed_size_hint`, `compress`, and `decompress` convenience APIs.
+- Added E2E and verification model coverage for the new APIs.
+
+### Changed
+- Optimized `safe` to validate FNAME paths in a single zero-allocation pass.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

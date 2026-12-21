@@ -17,3 +17,10 @@ gzip_diagnostic(error) -> Diagnostic
 ## 编码接口
 
 encode_member(data, mtime, limit, out) 在内存中生成单个 gzip 成员。mtime 是 0 至 4294967295 的 Unix 秒。limit 按完整输出字节数计算，包含文件头、压缩块和尾部。输入上限 64 MiB。成功返回 0 并替换 out，预算或输入超限返回 2，时间越界返回 3，失败保持 out。固定 Huffman 配合 32 KiB 窗口，未使用动态码表或流式输入。
+
+## 便捷接口
+
+- `is_gzip(s) -> bool`：检查缓冲区是否具备合法 gzip 魔数与标志位。
+- `uncompressed_size_hint(s) -> i64`：读取末尾 4 字节 ISIZE 提示（非法输入返回 -1）。
+- `compress(data, limit, out) -> i64`：使用 `mtime = 0` 压缩为单成员 gzip 流。
+- `decompress(s, limit, out) -> i64`：一次性解压单个或串联 gzip 成员到 `out`。

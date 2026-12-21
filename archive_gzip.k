@@ -6,9 +6,21 @@ import .internal.digest_crc;
 struct Member { start: i64, stop: i64, name: i64, end_name: i64, mtime: i64, first: i64, after: i64 }
 inline fn gzip_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 1 { return "invalid deflate"; } if rc == 2 { return "output limit"; } if rc == 3 { return "bad header"; } if rc == 4 { return "unsafe name"; } if rc == 5 { return "checksum mismatch"; } if rc == 6 { return "size mismatch"; } return "member limit"; }
 inline fn little(s: const u8[:], p: i64, width: i64) -> i64 { var v = 0; for i in width { v |= (s[p + i] as i64) << (8 * i); } return v; }
-fn safe(name: const u8[:]) -> bool {
-    if name.len == 0 || contains(name, 92) || contains(name, 58) { return false; }
-    for part in split(name, 47) { if part.len == 0 || part == "." || part == ".." { return false; } } return true;
+inline fn safe(name: const u8[:]) -> bool {
+    let n = name.len;
+    if n == 0 || name[0] == '/' || name[n - 1] == '/' { return false; }
+    var slen = 0; var dots = 0;
+    for i in n {
+        let c = name[i];
+        if c == 92 || c == 0 || c == 58 { return false; }
+        if c == '/' {
+            if slen == 0 || (dots == slen && slen <= 2) { return false; }
+            slen = 0; dots = 0;
+        } else {
+            slen += 1; if c == '.' { dots += 1; }
+        }
+    }
+    return !(dots == slen && slen <= 2);
 }
 fn inflate_bytes(s: const u8[:], limit: i64, max_members: i64, out: u8[>..]&, members: Member[>..]&, p: i64&) -> i64 {
     p = 0; if s.len == 0 { return 3; } if limit < 0 { return 2; }
@@ -45,4 +57,23 @@ fn encode_member(data: const u8[:], mtime: i64, limit: i64, out: u8[>..]&) -> i6
     if mtime < 0 || mtime > 4294967295 { return 3; }
     if !gzip_writer::member(data, mtime, limit, out) { return 2; }
     return 0;
+}
+
+inline fn is_gzip(s: const u8[:]) -> bool {
+    return s.len >= 18 && s[0] == 31 && s[1] == 139 && s[2] == 8 && s[3] < 32;
+}
+
+inline fn uncompressed_size_hint(s: const u8[:]) -> i64 {
+    if !is_gzip(s) { return -1; }
+    return little(s, s.len - 4, 4);
+}
+
+inline fn compress(data: const u8[:], limit: i64, out: u8[>..]&) -> i64 {
+    return encode_member(data, 0, limit, out);
+}
+
+fn decompress(s: const u8[:], limit: i64, out: u8[>..]&) -> i64 {
+    var members: Member[>..] = [];
+    var p = 0;
+    return inflate_bytes(s, limit, 1024, out, members, p);
 }

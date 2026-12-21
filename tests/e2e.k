@@ -36,4 +36,11 @@ fn encode_checks() {
     var data = str(""); var pos = 0; var list: archive_gzip::Member[>..] = [];
     assert(archive_gzip::inflate_bytes(series, src.len + 9, 2, data, list, pos) == 0 && list.len == 2);
     assert(list[0].mtime == 4294967295 && list[1].mtime == 1 && data[..9] == "123456789" && data[9..] == src[..]);
+    // Test is_gzip, uncompressed_size_hint, compress, and decompress
+    var gz = str("");
+    assert(archive_gzip::compress("hello gzip!", 128, gz) == 0);
+    assert(archive_gzip::is_gzip(gz) && !archive_gzip::is_gzip("not gzip"));
+    assert(archive_gzip::uncompressed_size_hint(gz) == 11 && archive_gzip::uncompressed_size_hint("bad") == -1);
+    var dec = str("");
+    assert(archive_gzip::decompress(gz, 64, dec) == 0 && dec[..] == "hello gzip!");
 }
