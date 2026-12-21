@@ -1,14 +1,14 @@
 namespace gzip_writer;
 import std;
 struct Writer { bits: i64 = 0, n: i64 = 0 }
-fn emit(dst: u8[>..]&, w: Writer&, value: i64, width: i64) {
+inline fn emit(dst: u8[>..]&, w: Writer&, value: i64, width: i64) {
     w.bits |= value << w.n; w.n += width;
     while w.n >= 8 { dst.push(w.bits as! u8); w.bits >>= 8; w.n -= 8; }
 }
-fn reverse(code: i64, width: i64) -> i64 {
+inline fn reverse(code: i64, width: i64) -> i64 {
     var r = 0; for i in width { r = (r << 1) | ((code >> i) & 1); } return r;
 }
-fn symbol(dst: u8[>..]&, w: Writer&, v: i64) {
+inline fn symbol(dst: u8[>..]&, w: Writer&, v: i64) {
     if v < 144 { emit(dst, w, reverse(v + 48, 8), 8); }
     else if v < 256 { emit(dst, w, reverse(v + 256, 9), 9); }
     else if v < 280 { emit(dst, w, reverse(v - 256, 7), 7); }
@@ -46,7 +46,7 @@ fn compress(data: const u8[:], dst: u8[>..]&, limit: i64) -> bool {
     }
     symbol(dst, w, 256); if w.n > 0 { emit(dst, w, 0, 8 - w.n); } return dst.len <= limit;
 }
-fn le(dst: u8[>..]&, value: i64, n: i64) { for i in n { dst.push((value >> (8 * i)) as! u8); } }
+inline fn le(dst: u8[>..]&, value: i64, n: i64) { for i in n { dst.push((value >> (8 * i)) as! u8); } }
 
 // CRC-32/ISO-HDLC. Construct the table once per member, outside the byte loop.
 fn crc(data: const u8[:]) -> u32 {
