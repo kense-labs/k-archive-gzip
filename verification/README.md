@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `f54402439f56c0d2260a7c0f70e9b6719c35e572`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `62ab1e4caa6abd252676d61b9bf5ce4585e56a94`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为按 https://www.rfc-editor.org/rfc/rfc1952 解压单个与串联成员。检查可选头、头部校验、CRC32、ISIZE、相对路径、累计输出和成员数量。返回原始文件名、时间及输出范围。纯内存操作，不写文件，未处理磁盘符号链接、平台保留名或流式输入。 新增 gzip 单成员编码，固定 Huffman 和 32 KiB 匹配窗口，输入限 64 MiB。
-- [独立判据及枚举](model.k) 生成 1048 个观察值，期望为真的有 300 个，为假的有 748 个。
+- [独立判据及枚举](model.k) 生成 1049 个观察值，期望为真的有 301 个，为假的有 748 个。
 - 输入边界为系统 gzip -n 生成 0–7 字节载荷，组合八档限额与正常、CRC 损坏、长度损坏、保留标志。另用系统 gzip -dc 交叉解包含可选头及 128 KiB 重复内容的串联成员，检查路径越界、截断、损坏块、限额和重放。 保留 256 项，新增 792 组长度、字面值码宽、精确输出预算及时间边界，独立计算编码字节数并回读。另测 CRC 已知值与串联成员。未证明任意匹配序列或压缩率。
-- 契约文件 SHA-256 为 `cd15f8436b3dc59ac1e8ca1fc1f7c438c47d5bc5a10dcf2d74ab19d54ccb4d31`。
+- 契约文件 SHA-256 为 `67a9f64c9479c4c8bf27d0de10cf9766692809ba760a57b095f40a6b303d532d`。
 
 ## 结果
 
 ```text
-states: 2095 generated, 1048 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=1047 Evaluate=1047
-VERDICT: PASS
 states: 2097 generated, 1049 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=1048 Evaluate=1048
+VERDICT: PASS
+states: 2099 generated, 1050 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=1049 Evaluate=1049
 VERDICT: PASS
 ```
 
