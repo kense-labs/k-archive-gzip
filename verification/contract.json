@@ -4,5 +4,12 @@
   "mutant": [
     "gzip_writer::member(data, mtime, limit, out)",
     "gzip_writer::member(data, mtime, limit - 1, out)"
-  ]
+  ],
+  "verifiedBounds": {
+    "full": 1049,
+    "prefix": 1048,
+    "previousFull": 1048,
+    "previousSource": "f54402439f56c0d2260a7c0f70e9b6719c35e572",
+    "preservedRowsSha256": "80c815055a85b8dabf30a95c77497a591baac0b16bf218a3906e7e89fa8d1573"
+  }
 }
